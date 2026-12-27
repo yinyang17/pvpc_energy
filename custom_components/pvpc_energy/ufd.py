@@ -252,7 +252,7 @@ class UFD:
         headers = await UFD.getHeaders(session)
         url = UFD.billingPeriods_url.format(cups=UFD.cups, start_date=start_date.strftime('%d/%m/%Y'), end_date=end_date.strftime('%d/%m/%Y'))
         response = await UFD.getResponse(session, url, headers)
-        if response is not None:
+        if response is not None and 'billingPeriods' in response and 'items' in response['billingPeriods']:
             if len(response['billingPeriods']['items']) > 0:
                 supplyPoints = await UFD.supplyPoints()
                 if UFD.cups in supplyPoints.keys():

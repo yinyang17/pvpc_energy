@@ -114,7 +114,8 @@ class PvpcCoordinator:
         elif end_date > last_consumption_date:
             await PvpcCoordinator.get_data(UFD.consumptions, last_consumption_date + datetime.timedelta(days=1), end_date, consumptions, 14)
 
-        start_date = max(start_date, datetime.datetime.fromtimestamp(min(list(consumptions.keys()))).date())
+        if len(consumptions) > 0:
+            start_date = max(start_date, datetime.datetime.fromtimestamp(min(list(consumptions.keys()))).date())
         
         first_price_date = None
         last_price_date = None
