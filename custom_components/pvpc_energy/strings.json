@@ -3,19 +3,34 @@
     "step": {
       "user": {
         "title": "UFD",
-        "description": "Enter de UFD credentials and data. You need to have two-step login disabled",
+        "description": "Introduce las credenciales de UFD y las de la cuenta de Gmail a la que se envía el código OTP. Hay que crear una contraseña de aplicación de Gmail (https://myaccount.google.com/apppasswords)",
         "data": {
-          "ufd_login": "UFD login",
-          "ufd_password": "UFD password"
+          "ufd_login": "Login UFD",
+          "ufd_password": "Contraseña UFD",
+          "gmail_account": "Cuenta de Gmail",
+          "gmail_app_password": "Contraseña de aplicación de Gmail"
+        }
+      },
+      "reconfigure": {
+        "title": "UFD",
+        "description": "Introduce las credenciales de UFD y las de la cuenta de Gmail a la que se envía el código OTP. Hay que crear una contraseña de aplicación de Gmail (https://myaccount.google.com/apppasswords)",
+        "data": {
+          "ufd_login": "Login UFD",
+          "ufd_password": "Contraseña UFD",
+          "gmail_account": "Cuenta de Gmail",
+          "gmail_app_password": "Contraseña de aplicación de Gmail"
         }
       },
       "cups": {
         "title": "UFD",
-        "description": "Enter the CUPS and the number of bills to show in Markdown Card",
+        "description": "Indica el CUPS y el número de facturas para la tarjeta Markdown",
         "data": {
-          "bills_number": "Number of bills"
+          "bills_number": "Número de facturas"
         }
       }
+    },
+    "error": {
+      "cannot_connect": "Error conexión, revisa las credenciales de UFD y/o Gmail"
     }
   }
 }

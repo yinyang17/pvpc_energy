@@ -1,5 +1,6 @@
 from homeassistant import config_entries
 from homeassistant.helpers.selector import selector
+from homeassistant.helpers.schema_config_entry_flow import SchemaFlowError
 from typing import Any, Dict, Optional
 import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
@@ -11,7 +12,9 @@ _LOGGER = logging.getLogger(__name__)
 
 AUTH_SCHEMA = {
     vol.Required('ufd_login'): cv.string,
-    vol.Required('ufd_password'): cv.string
+    vol.Required('ufd_password'): cv.string,
+    vol.Required('gmail_account'): cv.string,
+    vol.Required('gmail_app_password'): cv.string
 }
 CUPS_SCHEMA = {
     vol.Required('cups'): cv.string,
@@ -27,12 +30,20 @@ class PvpcEnergyConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             UFD.User = user_input['ufd_login']
             UFD.Password = user_input['ufd_password']
+            UFD.GmailOtpAccount = user_input['gmail_account']
+            UFD.GmailOtpAppPassword = user_input['gmail_app_password']
             self.data = user_input
-            self.data['cups_list'] = await UFD.supplyPoints()
+            suuplyPoints = await UFD.supplyPoints()
+            if len(suuplyPoints) == 0:
+                raise SchemaFlowError("cannot_connect")
+            self.data['cups_list'] = suuplyPoints
             return await self.async_step_cups()
         
         return self.async_show_form(step_id="user", data_schema=vol.Schema(AUTH_SCHEMA), errors=None)
-    
+
+    async def async_step_reconfigure(self, user_input: dict[str, Any] = None):
+        return self.async_step_user(self, user_input)
+  
     async def async_step_cups(self, user_input: Optional[Dict[str, Any]] = None):
         CUPS_SCHEMA['cups'] = selector({
             "select": {
@@ -44,6 +55,8 @@ class PvpcEnergyConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             supply_point = self.data['cups_list'][user_input['cups']]
             self.data['cups'] = supply_point['cups']
             self.data['zip_code'] = supply_point['zip_code']
+            self.data['power_high'] = supply_point['power_high']
+            self.data['power_low'] = supply_point['power_low']
             self.data['contract_start_date'] = supply_point['contract_start_date']
             self.data['bills_number'] = user_input['bills_number']
             del self.data['cups_list']

@@ -3,10 +3,22 @@
     "step": {
       "user": {
         "title": "UFD",
-        "description": "Introduce las credenciales de UFD. Es necesario tener desactivado el inicio de sesión en dos pasos",
+        "description": "Introduce las credenciales de UFD y las de la cuenta de Gmail a la que se envía el código OTP. Hay que crear una contraseña de aplicación de Gmail (https://myaccount.google.com/apppasswords)",
         "data": {
-          "ufd_login": "UFD login",
-          "ufd_password": "UFD password"
+          "ufd_login": "Login UFD",
+          "ufd_password": "Contraseña UFD",
+          "gmail_account": "Cuenta de Gmail",
+          "gmail_app_password": "Contraseña de aplicación de Gmail"
+        }
+      },
+      "reconfigure": {
+        "title": "UFD",
+        "description": "Introduce las credenciales de UFD y las de la cuenta de Gmail a la que se envía el código OTP. Hay que crear una contraseña de aplicación de Gmail (https://myaccount.google.com/apppasswords)",
+        "data": {
+          "ufd_login": "Login UFD",
+          "ufd_password": "Contraseña UFD",
+          "gmail_account": "Cuenta de Gmail",
+          "gmail_app_password": "Contraseña de aplicación de Gmail"
         }
       },
       "cups": {
@@ -16,6 +28,9 @@
           "bills_number": "Número de facturas"
         }
       }
+    },
+    "error": {
+      "cannot_connect": "Error conexión, revisa las credenciales de UFD y/o Gmail"
     }
   }
 }

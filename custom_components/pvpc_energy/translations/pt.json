@@ -3,19 +3,34 @@
     "step": {
       "user": {
         "title": "UFD",
-        "description": "Inserir os dados do UFD. Você precisa ter o login em duas etapas desativado",
+        "description": "Introduza as suas credenciais UFD e as credenciais da conta Gmail para a qual o código OTP será enviado. É necessário criar uma palavra-passe de aplicação do Gmail (https://myaccount.google.com/apppasswords)",
         "data": {
-          "ufd_login": "Utilizado UFD",
-          "ufd_password": "Senha UFD"
+          "ufd_login": "Login do UFD",
+          "ufd_password": "Password do UFD",
+          "gmail_account": "Conta Gmail",
+          "gmail_app_password": "Palavra-passe da app do Gmail"
+        }
+      },
+      "reconfigure": {
+        "title": "UFD",
+        "description": "Introduza as suas credenciais UFD e as credenciais da conta Gmail para a qual o código OTP será enviado. É necessário criar uma palavra-passe de aplicação do Gmail (https://myaccount.google.com/apppasswords)",
+        "data": {
+          "ufd_login": "Login do UFD",
+          "ufd_password": "Password do UFD",
+          "gmail_account": "Conta Gmail",
+          "gmail_app_password": "Palavra-passe da app do Gmail"
         }
       },
       "cups": {
         "title": "UFD",
-        "description": "Insira o CUPS e o número de contas a serem exibidas no Markdown Card",
+        "description": "Insira o CUPS e o número de faturas a serem exibidas no Markdown Card",
         "data": {
-          "bills_number": "Número de Contas"
+          "bills_number": "Número de faturas"
         }
       }
+    },
+    "error": {
+      "cannot_connect": "Erro de ligação. Verifique as suas credenciais da UFD e/ou do Gmail."
     }
   }
 }

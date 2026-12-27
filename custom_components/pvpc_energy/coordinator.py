@@ -17,12 +17,11 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class PvpcCoordinator:
-    ufd_login = None
-    ufd_password = None
     cups = None
     zip_code = None
     contract_start_date = None
     bills_number = None
+    entry = None
 
     consumption_metadata = StatisticMetaData(
         name=CONSUMPTION_STATISTIC_NAME,
@@ -44,19 +43,26 @@ class PvpcCoordinator:
     )
 
 
-    def set_config(config):
-        _LOGGER.debug(f"START - set_config(config={config})")
-        PvpcCoordinator.ufd_login = config['ufd_login']
-        PvpcCoordinator.ufd_password = config['ufd_password']
-        PvpcCoordinator.cups = config['cups']
+    async def set_config(hass, entry):
+        _LOGGER.debug(f"START - set_config(config={entry})")
+
+        PvpcCoordinator.entry = entry
+        config = dict(entry.data)
         PvpcCoordinator.zip_code = config['zip_code']
         if 'contract_start_date' in config:
             PvpcCoordinator.contract_start_date = datetime.datetime.strptime(config['contract_start_date'], '%d/%m/%Y').date()
         PvpcCoordinator.bills_number = config['bills_number']
-
         UFD.User = config['ufd_login']
         UFD.Password = config['ufd_password']
-        UFD.cups = config['cups']        
+        UFD.GmailOtpAccount = config['gmail_account']
+        UFD.GmailOtpAppPassword = config['gmail_app_password']
+        UFD.cups = config['cups']
+        UFD.power_high = config['power_high']
+        UFD.power_low = config['power_low']
+
+        if not hass.states.get(CURRENT_BILL_STATE):
+            await PvpcCoordinator.import_energy_data(hass)
+
         _LOGGER.debug(f"END - set_config")
 
     async def reprocess_energy_data(hass):
@@ -103,10 +109,12 @@ class PvpcCoordinator:
         if first_billing_date and first_billing_date > start_date:
             start_date = first_billing_date
 
-        if force_update or first_consumption_date is None or first_consumption_date > start_date:
+        if force_update or first_consumption_date is None:
             await PvpcCoordinator.get_data(UFD.consumptions, start_date, end_date, consumptions, 14, force_update)
         elif end_date > last_consumption_date:
             await PvpcCoordinator.get_data(UFD.consumptions, last_consumption_date + datetime.timedelta(days=1), end_date, consumptions, 14)
+
+        start_date = max(start_date, datetime.datetime.fromtimestamp(min(list(consumptions.keys()))).date())
         
         first_price_date = None
         last_price_date = None
@@ -200,6 +208,7 @@ class PvpcCoordinator:
         if get_new_periods and (end_date - start_date).days > 2:
             new_billing_periods = await UFD.billingPeriods(start_date, end_date)
             if len(new_billing_periods) > 0:
+                hass.config_entries.async_update_entry(PvpcCoordinator.entry, data={**PvpcCoordinator.entry.data, 'power_high': UFD.power_high, 'power_low': UFD.power_low})
                 billing_periods += new_billing_periods
                 await PvpcCoordinator.save_billing_periods(hass, BILLING_PERIODS_FILE, billing_periods)
         _LOGGER.debug(f"END - get_billing_periods: len(billing_periods)={len(billing_periods)}")
@@ -222,8 +231,12 @@ class PvpcCoordinator:
 
             current_billing_period = None
             if (last_consumption_date - billing_periods[-1]['end_date']).days >= 2:
-                current_billing_period = {'start_date': billing_periods[-1]['end_date'] + datetime.timedelta(days=1), 'end_date':last_consumption_date}
-                current_billing_period['power_high'], current_billing_period['power_low'] = await UFD.supplyPointPowers(PvpcCoordinator.cups)
+                current_billing_period = {
+                    'start_date': billing_periods[-1]['end_date'] + datetime.timedelta(days=1),
+                    'end_date':last_consumption_date,
+                    'power_high': UFD.power_high,
+                    'power_low': UFD.power_low
+                }
                 current_billing_period = await PvpcCoordinator.get_bill(hass, current_billing_period, consumptions)
 
             current_bill_value = ''
@@ -273,7 +286,7 @@ class PvpcCoordinator:
             if start_timestamp <= timestamp <= end_timestamp:
                 bill_consumptions[timestamp] = consumption['value']
         if bill_consumptions:
-            billing_period, consumptions_file = await CNMC.calculate_bill(billing_period, PvpcCoordinator.cups, bill_consumptions, PvpcCoordinator.zip_code)
+            billing_period, consumptions_file = await CNMC.calculate_bill(billing_period, UFD.cups, bill_consumptions, PvpcCoordinator.zip_code)
             if consumptions_file is not None:
                 path = f"{USER_FILES_PATH}/consumption_files/{billing_period['start_date'].year}"
                 if not exists(path):
@@ -353,10 +366,11 @@ class PvpcCoordinator:
             with await hass.async_add_executor_job(open, file_path, 'r') as file:
                 if file.readline().count(',') == 7:
                     update = True
-                    power_high, power_low = await UFD.supplyPointPowers(PvpcCoordinator.cups)
                 for line in file:
                     if line.count(',') == 7:
                         start_date, end_date, total_cost, power_cost, energy_cost, rent_cost, tax_cost, total_consumption = line[0:-1].split(',')
+                        power_high = UFD.power_high
+                        power_low = UFD.power_low
                     else:
                         start_date, end_date, power_high, power_low, total_cost, power_cost, energy_cost, rent_cost, tax_cost, total_consumption = line[0:-1].split(',')
 
@@ -414,7 +428,7 @@ class PvpcCoordinator:
             consumption_statistics.append(
                 StatisticData(
                     start=start, state=day_energy_consumption, sum=total_energy_consumption
-                )
+                ) 
             )
 
             cost = 0

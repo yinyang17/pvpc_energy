@@ -3,10 +3,22 @@
     "step": {
       "user": {
         "title": "UFD",
-        "description": "Enter de UFD credentials and data. You need to have two-step login disabled",
+        "description": "Enter your UFD credentials and the credentials for the Gmail account to which the OTP code is sent. You will need to create a Gmail app password (https://myaccount.google.com/apppasswords)",
         "data": {
           "ufd_login": "UFD login",
-          "ufd_password": "UFD password"
+          "ufd_password": "UFD password",
+          "gmail_account": "Gmail account",
+          "gmail_app_password": "Gmail app password"
+        }
+      },
+      "reconfigure": {
+        "title": "UFD",
+        "description": "Enter your UFD credentials and the credentials for the Gmail account to which the OTP code is sent. You will need to create a Gmail app password (https://myaccount.google.com/apppasswords)",
+        "data": {
+          "ufd_login": "UFD login",
+          "ufd_password": "UFD password",
+          "gmail_account": "Gmail account",
+          "gmail_app_password": "Gmail app password"
         }
       },
       "cups": {
@@ -16,6 +28,9 @@
           "bills_number": "Number of bills"
         }
       }
+    },
+    "error": {
+      "cannot_connect": "Connection error; check your UFD and/or Gmail credentials."
     }
   }
 }

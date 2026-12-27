@@ -13,16 +13,13 @@ import logging
 _LOGGER = logging.getLogger(__name__)
 
 async def async_setup_entry(hass, entry) -> bool:
-    _LOGGER.debug(f"pvpc_energy: async_setup_entry, entry_id={entry.entry_id}, hass_data={dict(entry.data)}")
+    _LOGGER.debug(f"pvpc_energy: async_setup_entry, entry={entry}, hass_data={dict(entry.data)}")
     hass_data = dict(entry.data)
-    PvpcCoordinator.set_config(hass_data)
-
-    unsub_options_update_listener = entry.add_update_listener(options_update_listener)
-    hass_data["unsub_options_update_listener"] = unsub_options_update_listener
+    hass_data["unsub_options_update_listener"] = entry.add_update_listener(options_update_listener)
     hass.data[DOMAIN][entry.entry_id] = hass_data
 
     await hass.async_add_executor_job(setup_hass_services, hass)
-    hass.async_create_task(PvpcCoordinator.import_energy_data(hass))
+    hass.async_create_task(PvpcCoordinator.set_config(hass, entry))
     return True
 
 def setup_hass_services(hass) -> None:
@@ -42,15 +39,14 @@ def setup_hass_services(hass) -> None:
     
     async_track_time_change(hass, async_handle_random_import_energy_data, hour=6, minute=30, second=0)
 
-async def options_update_listener(hass, config_entry):
-    _LOGGER.debug(f"pvpc_energy: options_update_listener, config_entry={config_entry}")
-    await hass.config_entries.async_reload(config_entry.entry_id)
+async def options_update_listener(hass, entry):
+    _LOGGER.debug(f"pvpc_energy: options_update_listener, entry={entry}")
+    await hass.config_entries.async_reload(entry.entry_id)
 
 async def async_unload_entry(hass, entry) -> bool:
-    _LOGGER.debug(f"pvpc_energy: async_unload_entry, entry_id={entry.entry_id}, hass_data={dict(entry.data)}")
+    _LOGGER.debug(f"pvpc_energy: async_unload_entry, entry={entry}, hass_data={dict(entry.data)}")
     entry_data = hass.data[DOMAIN].pop(entry.entry_id)
     entry_data["unsub_options_update_listener"]()
-    await UFD.closeSession()
     return True
 
 def setup(hass, config):

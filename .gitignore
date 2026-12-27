@@ -1,0 +1,7 @@
+test.py
+.DS_Store
+config.py
+__pycache__/
+user_files/
+homeassistant
+.vscode/launch.json

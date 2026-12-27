@@ -8,8 +8,13 @@ Importa en el panel de energía los consumos y costes de ufd.es y ree.es. Calcul
 ![Bills](https://github.com/yinyang17/pvpc_energy/raw/main/assets/bills.png)  
   
 ## Instalación y configuración
-Necesitas estar registrado en https://www.ufd.es y tener desactivado el inicio de sesión en dos pasos.
-Después de reiniciar y añadir la integración, deberás indicar las credenciales de UFD y el número de facturas a mostrar en la Markdown Card.  
+Necesitas estar registrado en https://www.ufd.es.
+Además, dado que UFD envía siempre un OTP de verificación aunque esté desactivado el inicio en dos pasos, es necesario indicar una cuenta de Gmail a la que la integración accede para consultar el OTP.
+Hay que generar una contraseña de aplicación para Gmail, no se puede usar el password normal de la cuenta. Se genera desde aquí https://myaccount.google.com/apppasswords.
+
+Si en UFD tienes configurada una cuenta de Gmail puedes usar esa, sino reenvía los OTP's desde la cuenta que uses en UFD a la de Gmail que configures.
+
+Después de indicar las credenciales de UFD y Gmail, si el login es correcto tendrás que seleccionar el CUPS y el número de facturas a mostrar en la Markdown Card.  
   
 ![Config credentials](https://github.com/yinyang17/pvpc_energy/raw/main/assets/config-credentials.png)  
 ![Config bills](https://github.com/yinyang17/pvpc_energy/raw/main/assets/config-bills-number.png)  
