@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "UFD",
-        "description": "Introduza as suas credenciais UFD e as credenciais da conta Gmail para a qual o código OTP será enviado. É necessário criar uma palavra-passe de aplicação do Gmail (https://myaccount.google.com/apppasswords)",
+        "description": "Introduza as suas credenciais UFD e as credenciais da conta Gmail para a qual o código OTP será enviado. É necessário criar uma palavra-passe de aplicação do Gmail (myaccount.google.com/apppasswords)",
         "data": {
           "ufd_login": "Login do UFD",
           "ufd_password": "Password do UFD",
@@ -13,7 +13,7 @@
       },
       "reconfigure": {
         "title": "UFD",
-        "description": "Introduza as suas credenciais UFD e as credenciais da conta Gmail para a qual o código OTP será enviado. É necessário criar uma palavra-passe de aplicação do Gmail (https://myaccount.google.com/apppasswords)",
+        "description": "Introduza as suas credenciais UFD e as credenciais da conta Gmail para a qual o código OTP será enviado. É necessário criar uma palavra-passe de aplicação do Gmail (myaccount.google.com/apppasswords)",
         "data": {
           "ufd_login": "Login do UFD",
           "ufd_password": "Password do UFD",
