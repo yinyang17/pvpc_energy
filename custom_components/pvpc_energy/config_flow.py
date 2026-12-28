@@ -42,7 +42,7 @@ class PvpcEnergyConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(step_id="user", data_schema=vol.Schema(AUTH_SCHEMA), errors=None)
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] = None):
-        return await self.async_step_user(user_input)
+        return self.async_show_form(step_id="user", data_schema=self.add_suggested_values_to_schema(vol.Schema(AUTH_SCHEMA), self._get_reconfigure_entry().data), errors=None)
   
     async def async_step_cups(self, user_input: Optional[Dict[str, Any]] = None):
         CUPS_SCHEMA['cups'] = selector({
@@ -61,7 +61,11 @@ class PvpcEnergyConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self.data['bills_number'] = user_input['bills_number']
             del self.data['cups_list']
 
-            return self.async_create_entry(title=self.data['cups'], data=self.data)
+            if self.source != config_entries.SOURCE_RECONFIGURE:
+                return self.async_create_entry(title=self.data['cups'], data=self.data)
+            else:
+                return self.async_update_reload_and_abort(self._get_reconfigure_entry(), title=self.data['cups'], data_updates=self.data)
+
         else:
             _LOGGER.debug(f"cups: {list(self.data['cups_list'].keys())}")
 
