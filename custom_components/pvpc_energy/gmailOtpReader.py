@@ -156,7 +156,7 @@ class GmailOTPReader:
         return marked
 
     async def wait_for_otp(self, timeout: int = DEFAULT_TIMEOUT) -> str | None:
-        _LOGGER.info(f"Waiting for OTP on {self.user} (max. {timeout}s)...")
+        _LOGGER.debug(f"Waiting for OTP on {self.user} (max. {timeout}s)...")
         try:
             mail = self._connect()
         except imaplib.IMAP4.error as e:
@@ -170,12 +170,12 @@ class GmailOTPReader:
                 if result:
                     otp, uid, subject, body_plain = result
                     self._mark_as_read(mail, uid)
-                    _LOGGER.info(f"OTP read and marked as read: ****{otp[-2:]}")
+                    _LOGGER.debug(f"OTP read and marked as read: ****{otp[-2:]}")
                     mail.logout()
                     return otp
 
                 if elapsed < timeout:
-                    _LOGGER.info(f"Waiting for OTP... ({elapsed}s/{timeout}s)")
+                    _LOGGER.debug(f"Waiting for OTP... ({elapsed}s/{timeout}s)")
                     await asyncio.sleep(self.POLL_INTERVAL)
                     elapsed += self.POLL_INTERVAL
                 else:

@@ -26,7 +26,8 @@ class PvpcEnergyConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input: Optional[Dict[str, Any]] = None):
         if user_input is not None:
-            _LOGGER.debug(f"pvpc_energy: async_step_user, user_input={user_input}")
+            log = {x: user_input[x] for x in user_input if x not in ['ufd_password', 'gmail_app_password']}
+            _LOGGER.debug(f"pvpc_energy: async_step_user, user_input={log}")
 
             UFD.User = user_input['ufd_login']
             UFD.Password = user_input['ufd_password']
