@@ -83,7 +83,7 @@ class UFD:
                 'sec-fetch-user': '?1',
                 'upgrade-insecure-requests': '1'
             }
-            resp = await session.get(UFD.web_url, headers=headers, ssl=False)
+            resp = await session.get(UFD.web_url, headers=headers)
             if resp.status == 200:
                 html = await resp.text()
                 js_match = re.search(r'src="(/static/js/main\.[0-9a-f]+\.chunk\.js)"', html)
@@ -92,7 +92,7 @@ class UFD:
                     headers = UFD.client_headers | {
                         'Referer': UFD.web_url
                     }
-                    resp = await session.get(js_url, headers=headers, ssl=False)
+                    resp = await session.get(js_url, headers=headers)
                     if resp.status == 200:
                         js = await resp.text()
                         UFD.ufd_headers = {'x-appclient': UFD.X_APPCLIENT}
@@ -149,12 +149,12 @@ class UFD:
             reader.mark_existing_as_read()
 
             payload = {'user': UFD.User, 'password': UFD.Password}
-            resp = await session.post(UFD.login_url, headers=headers, json=payload, ssl=False)
+            resp = await session.post(UFD.login_url, headers=headers, json=payload)
             if resp.status == 200:
                 otp = await reader.wait_for_otp()
                 if otp:
                     payload = {'user': UFD.User, 'password': UFD.Password, 'mfa_code': otp}
-                    async with session.post(UFD.login_url, headers=headers, json=payload, ssl=False) as resp:
+                    async with session.post(UFD.login_url, headers=headers, json=payload) as resp:
                         response = await UFD.checkResponse(resp)
                         if response is not None:
                             UFD.userId = response['user']['userId']
@@ -172,12 +172,12 @@ class UFD:
     
     async def getResponse(session, url, headers):
         response = None
-        async with session.get(url, headers=headers, ssl=False) as resp:
+        async with session.get(url, headers=headers) as resp:
             if resp.status == 401:
                 _LOGGER.debug(f"Unauthorized: {resp.status}")
                 await asyncio.sleep(5)
                 headers = await UFD.getHeaders(session, True)
-                async with session.get(url, headers=headers, ssl=False) as resp:
+                async with session.get(url, headers=headers) as resp:
                     response = await UFD.checkResponse(resp)
             else:
                 response = await UFD.checkResponse(resp)

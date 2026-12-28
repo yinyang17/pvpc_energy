@@ -35,14 +35,14 @@ class PvpcEnergyConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self.data = user_input
             suuplyPoints = await UFD.supplyPoints()
             if len(suuplyPoints) == 0:
-                raise SchemaFlowError("cannot_connect")
+                return self.async_show_form(step_id="user", data_schema=vol.Schema(AUTH_SCHEMA), errors={'base': 'cannot_connect'})
             self.data['cups_list'] = suuplyPoints
             return await self.async_step_cups()
         
         return self.async_show_form(step_id="user", data_schema=vol.Schema(AUTH_SCHEMA), errors=None)
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] = None):
-        return self.async_step_user(self, user_input)
+        return await self.async_step_user(user_input)
   
     async def async_step_cups(self, user_input: Optional[Dict[str, Any]] = None):
         CUPS_SCHEMA['cups'] = selector({

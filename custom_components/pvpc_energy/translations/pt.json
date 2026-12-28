@@ -30,7 +30,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Erro de ligação. Verifique as suas credenciais da UFD e/ou do Gmail."
+      "cannot_connect": "Erro de ligação. Verifique as suas credenciais UFD e/ou do Gmail e certifique-se de que recebeu o e-mail com o código OTP na sua conta do Gmail"
     }
   }
 }

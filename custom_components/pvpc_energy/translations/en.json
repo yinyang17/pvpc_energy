@@ -30,7 +30,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Connection error; check your UFD and/or Gmail credentials."
+      "cannot_connect": "Connection error. Check your UFD and/or Gmail credentials, and ensure that the OTP email is being received in your Gmail account"
     }
   }
 }

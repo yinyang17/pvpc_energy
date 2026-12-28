@@ -13,7 +13,8 @@ import logging
 _LOGGER = logging.getLogger(__name__)
 
 async def async_setup_entry(hass, entry) -> bool:
-    _LOGGER.debug(f"pvpc_energy: async_setup_entry, entry={entry}, hass_data={dict(entry.data)}")
+    log = {x: dict(entry.data)[x] for x in dict(entry.data) if x not in ['ufd_password', 'gmail_app_password']}
+    _LOGGER.debug(f"pvpc_energy: async_setup_entry, entry={entry}, hass_data={log}")
     hass_data = dict(entry.data)
     hass_data["unsub_options_update_listener"] = entry.add_update_listener(options_update_listener)
     hass.data[DOMAIN][entry.entry_id] = hass_data

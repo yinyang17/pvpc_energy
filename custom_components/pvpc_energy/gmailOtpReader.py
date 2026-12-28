@@ -170,7 +170,7 @@ class GmailOTPReader:
                 if result:
                     otp, uid, subject, body_plain = result
                     self._mark_as_read(mail, uid)
-                    _LOGGER.info(f"OTP read and marked as read: {otp}")
+                    _LOGGER.info(f"OTP read and marked as read: ****{otp[-2:]}")
                     mail.logout()
                     return otp
 

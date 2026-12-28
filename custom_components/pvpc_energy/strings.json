@@ -30,7 +30,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Error conexión, revisa las credenciales de UFD y/o Gmail"
+      "cannot_connect": "Error conexión. Revisa las credenciales de UFD y/o Gmail y que el mail de OTP se recibe en la cuenta de Gmail"
     }
   }
 }
