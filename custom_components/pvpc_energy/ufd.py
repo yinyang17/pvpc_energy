@@ -32,7 +32,6 @@ class UFD:
     billingPeriods_url = "https://mapi.ufd.es/ufd-cdi-exp-pds/api/pds/ufd/v1.0/billingPeriods?filter=cups::{cups}%7CstartDate::{start_date}%7CendDate::{end_date}"
     consumptions_url = "https://mapi.ufd.es/ufd-cdi-exp-pds/api/pds/ufd/v1.0/consumptions?filter=nif::{nif}%7Ccups::{cups}%7CstartDate::{start_date}%7CendDate::{end_date}%7Cgranularity::H%7Cunit::K%7Cgenerator::0%7CisDelegate::N%7CisSelfConsumption::0%7CmeasurementSystem::O"
 
-    NO_NEW_BILLS = "No existen facturas en el periodo"
     OTP_EMAIL_SUBJECT = "UFD"
     OTP_EMAIL_BODY = "Tu código de seguridad es {otp_code}"    
 
@@ -189,15 +188,14 @@ class UFD:
         if resp.status == 200:
             response = await resp.json()
             if response['result']['codResult'] != '0000':
-                _LOGGER.error(f"codResult: {response['result']['codResult']}, response: {response['result']['msgResult']}")
-                if response['result']['codResult'] == '1004':
+                if response['result']['codResult'] in ('1004', 'TE04000002'):
+                    _LOGGER.debug(f"codResult: {response['result']['codResult']}, response: {response['result']['msgResult']}")
                     response = None
+                else:
+                    _LOGGER.error(f"codResult: {response['result']['codResult']}, response: {response['result']['msgResult']}")
         else:
             text = await resp.text()
-            if UFD.NO_NEW_BILLS in text:
-                _LOGGER.debug(f"UFD.billingPeriods: NO_NEW_BILLS")
-            else:
-                _LOGGER.error(f"status_code: {resp.status}, response: {text}")
+            _LOGGER.error(f"status_code: {resp.status}, response: {text}")
         return response
     
     async def consumptions(start_date, end_date):
